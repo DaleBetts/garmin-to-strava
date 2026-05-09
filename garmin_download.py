@@ -31,11 +31,20 @@ RUNNING_TYPE_IDS = {
 }
 
 
+TOKEN_DIR = Path("garmin_tokens")
+TOKEN_DIR.mkdir(exist_ok=True)
+
+
 def get_client() -> garminconnect.Garmin:
     email = os.environ["GARMIN_EMAIL"]
     password = os.environ["GARMIN_PASSWORD"]
-    client = garminconnect.Garmin(email, password)
-    client.login()
+    client = garminconnect.Garmin(
+        email, password,
+        prompt_mfa=lambda: input("Enter Garmin MFA code from email: ").strip(),
+    )
+    # login(tokenstore=...) in 0.3.3 handles missing files gracefully:
+    # loads from disk if tokens exist, otherwise does a fresh login and saves them.
+    client.login(tokenstore=str(TOKEN_DIR))
     log.info("Logged in to Garmin Connect")
     return client
 
