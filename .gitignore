@@ -1,0 +1,6 @@
+.env
+gpx_files/
+*.pyc
+__pycache__/
+uploaded.txt
+garmin_token_*.json
